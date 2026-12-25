@@ -1,0 +1,2071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StrideSync Coach — Riaan & Leoni 2027 Half Marathon Roadmap</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+        .drag-target-active {
+            outline: 2px dashed #4f46e5 !important;
+            background-color: #eef2ff !important;
+            transform: scale(1.01);
+        }
+        .card-dragging {
+            opacity: 0.45;
+        }
+        button, select, input {
+            touch-action: manipulation;
+        }
+        /* Subtle scrollbar for horizontal nav on small screens */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-500 selection:text-white min-h-screen flex flex-col">
+
+    <!-- ==================== HEADER & PROFILE SWITCHER ==================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <!-- Brand Title -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-600 flex items-center justify-center text-white shadow-sm shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-slate-900">StrideSync <span class="text-indigo-600">Coach</span></h1>
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Live
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 font-medium">Riaan & Leoni • 2027 Cape Town Half Marathon Roadmap</p>
+                    </div>
+                </div>
+
+                <!-- Segmented Profile Switcher (Together | Riaan | Leoni) -->
+                <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="group" aria-label="Profile Switcher">
+                    <button type="button" data-action="set-profile" data-profile="together" id="btn-profile-together" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-white text-slate-900 shadow-sm">
+                        <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        Together
+                    </button>
+                    <button type="button" data-action="set-profile" data-profile="riaan" id="btn-profile-riaan" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+                        <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                        Riaan
+                    </button>
+                    <button type="button" data-action="set-profile" data-profile="leoni" id="btn-profile-leoni" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                        Leoni
+                    </button>
+                </div>
+
+                <!-- Live Race Countdowns & Quick Actions -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div id="header-countdown-r1" class="px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-900 flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                        Peninsula: --d
+                    </div>
+                    <div id="header-countdown-r2" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-900 flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        Two Oceans: --d
+                    </div>
+                    <button type="button" data-action="open-cloud-modal" id="btn-cloud-status" title="Configure Firebase Cloud Sync" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-[11px] font-bold flex items-center gap-1.5 transition">
+                        <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                        <span id="cloud-status-text">Local Only</span>
+                    </button>
+                    <button type="button" data-action="enable-notifications" id="btn-notifications" title="Enable Daily Reminders" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition relative">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                        <span id="notif-active-dot" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-emerald-500"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 5 Primary Navigation Tabs -->
+            <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-3 mt-3 border-t border-slate-100 pb-0.5" aria-label="Main Sections">
+                <button type="button" data-action="set-tab" data-tab="weekly" id="nav-tab-weekly" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white shadow-sm whitespace-nowrap transition">
+                    Weekly Plan
+                </button>
+                <button type="button" data-action="set-tab" data-tab="races" id="nav-tab-races" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+                    Race & Goals (2027)
+                </button>
+                <button type="button" data-action="set-tab" data-tab="meals" id="nav-tab-meals" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+                    Strength & Meals
+                </button>
+                <button type="button" data-action="set-tab" data-tab="checkin" id="nav-tab-checkin" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+                    Body Check-In
+                </button>
+                <button type="button" data-action="set-tab" data-tab="cheat" id="nav-tab-cheat" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+                    Cheat & SOS
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN DASHBOARD CONTENT ==================== -->
+    <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
+
+        <!-- Persistent Road-to-2027 Phase & Week Navigator Banner -->
+        <section class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-4 sm:p-5 text-white shadow-md">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="space-y-1.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="banner-phase-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">
+                            Base & Aerobic Build
+                        </span>
+                        <span id="banner-date-range" class="text-xs font-semibold text-slate-300">
+                            21 Dec – 27 Dec 2026
+                        </span>
+                    </div>
+                    <h2 id="banner-headline" class="text-base sm:text-lg font-extrabold text-white">
+                        Road to Peninsula Half (21 Feb 2027 • 2:30:00) & Two Oceans Half (3 Apr 2027)
+                    </h2>
+                    <p id="banner-subtext" class="text-xs text-slate-300 leading-relaxed max-w-3xl">
+                        Mon: Legs + Reformer Align • Tue: Arms + Sprints • Wed: Reformer Athletic • Thu: Rest • Fri: Long Easy Run • Sat: parkrun/Easy • Sun: Rest
+                    </p>
+                </div>
+
+                <!-- 16-Week Navigation Controls -->
+                <div class="flex items-center gap-1.5 bg-slate-800/80 p-1.5 rounded-xl border border-slate-700 self-start lg:self-center shrink-0">
+                    <button type="button" data-action="shift-week" data-delta="-1" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold text-white transition">
+                        ← Wk -1
+                    </button>
+                    <button type="button" data-action="reset-week-offset" id="btn-current-week" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white transition">
+                        Current Week
+                    </button>
+                    <button type="button" data-action="shift-week" data-delta="1" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold text-white transition">
+                        Wk +1 →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dynamic Profile & Weekly Totals Summary Strip -->
+        <section id="profile-summary-strip">
+            <!-- Rendered by JS -->
+        </section>
+
+        <!-- ==================== VIEW 1: WEEKLY PLAN ==================== -->
+        <section id="view-weekly" class="tab-view space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">7-Day Interactive Training & Fueling Calendar</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Drag & drop cards (or use <strong class="text-slate-700">← / →</strong> arrows). Need a recovery day? Click <strong class="text-amber-700">Set Rest</strong> on any day card—click <strong class="text-indigo-700">Restore</strong> anytime to bring the workout back!
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" data-action="clear-week-rests" class="px-3 py-1.5 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-900 transition hidden" id="btn-restore-all-rests">
+                            Restore All Rest Overrides
+                        </button>
+                        <button type="button" data-action="reset-schedule-template" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 transition">
+                            Reset Week Layout
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 7-Day Grid -->
+                <div id="calendar-grid-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
+                    <!-- Rendered by JS -->
+                </div>
+
+                <!-- Selected Day Inspector Drawer -->
+                <div id="selected-day-inspector" class="mt-6 pt-6 border-t border-slate-200">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 2: RACE & GOALS (2027) ==================== -->
+        <section id="view-races" class="tab-view hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Race Configuration Form -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-slate-900">2027 Cape Town Half Marathon Roadmap</h3>
+                            <p class="text-xs text-slate-500">Edit target finish times or dates—splits, paces, and periodization recalibrate immediately.</p>
+                        </div>
+                        <button type="button" data-action="restore-cape-town-defaults" class="text-xs font-bold text-indigo-700 hover:underline">
+                            Restore Defaults
+                        </button>
+                    </div>
+
+                    <form id="race-settings-form" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Race 1 -->
+                            <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
+                                <span class="inline-block px-2 py-0.5 rounded bg-amber-200/80 text-amber-950 text-[10px] font-extrabold uppercase">Race 1 • Qualifier</span>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Event Name</label>
+                                    <input type="text" id="input-race1-name" class="w-full px-3 py-2 rounded-xl border border-amber-200 bg-white text-xs font-bold text-slate-900">
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Race Date (Sun)</label>
+                                        <input type="date" id="input-race1-date" class="w-full px-2.5 py-2 rounded-xl border border-amber-200 bg-white text-xs font-semibold">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Goal Time</label>
+                                        <input type="text" id="input-race1-time" placeholder="2:30:00" class="w-full px-3 py-2 rounded-xl border border-amber-200 bg-white text-xs font-extrabold text-amber-950">
+                                    </div>
+                                </div>
+                                <p class="text-[11px] text-amber-900">Flat coastal route. Sunday 21 Feb 2027 automatically shifts to Race Day.</p>
+                            </div>
+
+                            <!-- Race 2 -->
+                            <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-3">
+                                <span class="inline-block px-2 py-0.5 rounded bg-emerald-200/80 text-emerald-950 text-[10px] font-extrabold uppercase">Race 2 • Ultimate A-Goal</span>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Event Name</label>
+                                    <input type="text" id="input-race2-name" class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-white text-xs font-bold text-slate-900">
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Race Date (Sat)</label>
+                                        <input type="date" id="input-race2-date" class="w-full px-2.5 py-2 rounded-xl border border-emerald-200 bg-white text-xs font-semibold">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Goal Time</label>
+                                        <input type="text" id="input-race2-time" placeholder="2:22:00" class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-white text-xs font-extrabold text-emerald-950">
+                                    </div>
+                                </div>
+                                <p class="text-[11px] text-emerald-900">Runs <strong>Saturday 3 Apr 2027</strong>! Friday shifts to Shakeout + Carb Load; Sunday is Recovery Rest.</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Starting Friday Long Run (km)</label>
+                                <input type="number" step="0.5" min="5" max="22" id="input-base-long" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Saturday parkrun / Easy Run (km)</label>
+                                <input type="number" step="0.5" min="3" max="15" id="input-base-easy" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold">
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end pt-2">
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-sm transition">
+                                Save Roadmap & Recalculate Weeks
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Live Splits & Gel Protocol Card -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div id="race-splits-card" class="bg-slate-900 text-white rounded-2xl p-5 shadow-md space-y-4">
+                        <!-- Rendered by JS -->
+                    </div>
+
+                    <div class="bg-amber-50 rounded-2xl border border-amber-200 p-5 shadow-sm space-y-2">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <h4 class="font-extrabold text-sm text-amber-950">45-Min / 90-Min Intra-Run Gel Protocol</h4>
+                        </div>
+                        <p class="text-xs text-amber-900 leading-relaxed">
+                            For any run lasting <strong>over 60 minutes</strong> (Friday Long Runs & both Half Marathons):
+                        </p>
+                        <ul class="text-xs text-amber-950 space-y-1 list-disc list-inside">
+                            <li><strong>15 min Pre-Start:</strong> Optional 1 gel + 150ml water.</li>
+                            <li><strong>45 min:</strong> Gel #1 (22–25g carbs) + 150ml water.</li>
+                            <li><strong>90 min:</strong> Gel #2 (22–25g carbs) + 150ml water.</li>
+                            <li><strong>125 min (if >2h10):</strong> Optional Gel #3 or sip sports drink.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 3: STRENGTH & MEALS ==================== -->
+        <section id="view-meals" class="tab-view hidden space-y-6">
+            <div id="meals-and-strength-container" class="space-y-6">
+                <!-- Rendered dynamically by JS -->
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 4: BODY CHECK-IN ==================== -->
+        <section id="view-checkin" class="tab-view hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Weekly Weigh-In & Measurements Form -->
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                    <h3 class="text-lg font-extrabold text-slate-900">Weekly Biometrics Check-In</h3>
+                    <p class="text-xs text-slate-500 mt-1 mb-4">
+                        Log weekly Weight (kg), Height (cm), and Waist/Middle (cm). Updating weights immediately recalculates protein (1.95 g/kg strength / 1.6 g/kg rest), carbs, BMI, WHtR, and cheat-meal burn.
+                    </p>
+
+                    <form id="biometrics-checkin-form" class="space-y-4">
+                        <!-- Riaan -->
+                        <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-200 space-y-3">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                                <h4 class="font-extrabold text-sm text-slate-900">Riaan's Measurements</h4>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2.5">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Weight (kg)</label>
+                                    <input type="number" step="0.1" id="checkin-riaan-weight" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-extrabold">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Height (cm)</label>
+                                    <input type="number" step="1" id="checkin-riaan-height" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-extrabold">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Waist (cm)</label>
+                                    <input type="number" step="0.5" id="checkin-riaan-waist" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-extrabold">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Leoni -->
+                        <div class="p-4 rounded-xl bg-rose-50/60 border border-rose-200 space-y-3">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                                <h4 class="font-extrabold text-sm text-slate-900">Leoni's Measurements</h4>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2.5">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Weight (kg)</label>
+                                    <input type="number" step="0.1" id="checkin-leoni-weight" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-extrabold">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Height (cm)</label>
+                                    <input type="number" step="1" id="checkin-leoni-height" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-extrabold">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Waist (cm)</label>
+                                    <input type="number" step="0.5" id="checkin-leoni-waist" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-extrabold">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">
+                            Save Weekly Check-In & Recalculate Macros
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Biometric History Table & Cards -->
+                <div id="biometrics-history-panel" class="lg:col-span-7 space-y-4">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 5: CHEAT & SOS ==================== -->
+        <section id="view-cheat" class="tab-view hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Cheat Meal & Chocolate Impact Simulator -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900">Cheat Meal & Chocolate Impact Simulator</h3>
+                        <p class="text-xs text-slate-500">Select a treat or enter custom calories to calculate the exact easy-run distance and time to burn it off.</p>
+                    </div>
+
+                    <!-- Quick Presets -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <button type="button" data-action="set-cheat-preset" data-name="Bar-One Chocolate (55g)" data-kcal="250" data-sugar="31" class="p-3 rounded-xl border border-slate-200 hover:border-indigo-500 bg-slate-50/70 text-left transition">
+                            <div class="text-xs font-extrabold text-slate-900">Bar-One (55g)</div>
+                            <div class="text-[11px] text-slate-500">250 kcal • 31g sugar</div>
+                        </button>
+                        <button type="button" data-action="set-cheat-preset" data-name="Lindt 85% Dark (4 sq)" data-kcal="230" data-sugar="6" class="p-3 rounded-xl border border-slate-200 hover:border-indigo-500 bg-slate-50/70 text-left transition">
+                            <div class="text-xs font-extrabold text-slate-900">Lindt 85% (4 sq)</div>
+                            <div class="text-[11px] text-slate-500">230 kcal • 6g sugar</div>
+                        </button>
+                        <button type="button" data-action="set-cheat-preset" data-name="Dairy Milk Slab (80g)" data-kcal="425" data-sugar="45" class="p-3 rounded-xl border border-slate-200 hover:border-indigo-500 bg-slate-50/70 text-left transition">
+                            <div class="text-xs font-extrabold text-slate-900">Dairy Milk Slab</div>
+                            <div class="text-[11px] text-slate-500">425 kcal • 45g sugar</div>
+                        </button>
+                        <button type="button" data-action="set-cheat-preset" data-name="Wood-Fired Pizza (2 slices)" data-kcal="580" data-sugar="8" class="p-3 rounded-xl border border-slate-200 hover:border-indigo-500 bg-slate-50/70 text-left transition">
+                            <div class="text-xs font-extrabold text-slate-900">Pizza (2 slices)</div>
+                            <div class="text-[11px] text-slate-500">580 kcal • 8g sugar</div>
+                        </button>
+                        <button type="button" data-action="set-cheat-preset" data-name="Burger & Medium Fries" data-kcal="940" data-sugar="14" class="p-3 rounded-xl border border-slate-200 hover:border-indigo-500 bg-slate-50/70 text-left transition">
+                            <div class="text-xs font-extrabold text-slate-900">Burger & Fries</div>
+                            <div class="text-[11px] text-slate-500">940 kcal • 14g sugar</div>
+                        </button>
+                        <button type="button" data-action="set-cheat-preset" data-name="Glass of Red Wine (175ml)" data-kcal="150" data-sugar="2" class="p-3 rounded-xl border border-slate-200 hover:border-indigo-500 bg-slate-50/70 text-left transition">
+                            <div class="text-xs font-extrabold text-slate-900">Red Wine (175ml)</div>
+                            <div class="text-[11px] text-slate-500">150 kcal • 2g sugar</div>
+                        </button>
+                    </div>
+
+                    <!-- Custom Inputs -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Treat / Item</label>
+                            <input type="text" id="input-cheat-name" value="Bar-One Chocolate (55g)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Calories (kcal)</label>
+                            <input type="number" id="input-cheat-kcal" value="250" min="0" max="5000" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-extrabold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Sugar (g)</label>
+                            <input type="number" id="input-cheat-sugar" value="31" min="0" max="500" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-extrabold">
+                        </div>
+                    </div>
+
+                    <!-- Live Impact Output -->
+                    <div id="cheat-impact-output" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- Coach SOS Buttons & Advice Cards -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                        <h4 class="font-extrabold text-sm text-slate-900">Coach SOS Quick Help</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <button type="button" data-action="open-sos" data-sos-mode="mood" class="px-3 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold transition">
+                                Not in the mood to run
+                            </button>
+                            <button type="button" data-action="open-sos" data-sos-mode="craving" class="px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition">
+                                Craving chocolate
+                            </button>
+                            <button type="button" data-action="open-sos" data-sos-mode="sore" class="px-3 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold transition">
+                                Feeling sore / fatigued
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="inline-sos-card" class="bg-white rounded-2xl border border-indigo-200 p-5 shadow-sm space-y-2.5">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Notification Area -->
+    <div id="toast-area" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== FIREBASE CLOUD SYNC MODAL ==================== -->
+    <div id="cloud-config-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full p-5 sm:p-6 space-y-4">
+            <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+                <div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Live Cloud Sync (Riaan & Leoni)</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Connect Firebase Firestore so drag-and-drop moves, Set Rest toggles, and weekly weigh-ins stay synced across phones and laptops.</p>
+                </div>
+                <button type="button" data-action="close-cloud-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 font-bold text-sm">✕</button>
+            </div>
+
+            <form id="cloud-config-form" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Shared Household Sync Code</label>
+                    <input type="text" id="cloud-room-code" placeholder="vdb-stridesync" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-900">
+                    <p class="text-[11px] text-slate-400 mt-1">Both Riaan and Leoni use the same room code (default: <code class="font-bold text-slate-600">vdb-stridesync</code>).</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Firebase Config JSON (optional for cloud; leave blank for Local Only)</label>
+                    <textarea id="cloud-firebase-json" rows="5" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' class="w-full px-3 py-2 rounded-xl border border-slate-200 font-mono text-[11px] text-slate-800"></textarea>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                    <button type="button" data-action="disconnect-cloud" class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-bold transition">
+                        Use Local Only
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" data-action="force-cloud-push" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition">
+                            Push Now
+                        </button>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">
+                            Connect & Sync Live
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== FIREBASE SDK & SELF-CONTAINED APPLICATION SCRIPT ==================== -->
+    <script type="module">
+        import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        (function () {
+            'use strict';
+
+            // -----------------------------------------------------------------
+            // 1. CONSTANTS & WORKOUT DEFINITIONS
+            // -----------------------------------------------------------------
+            const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+            const STORAGE_KEY = 'stridesync_coach_v7_firebase';
+            const CLOUD_CFG_KEY = 'stridesync_cloud_cfg_v1';
+
+            const WORKOUTS = {
+                legs_pilates: {
+                    id: 'legs_pilates',
+                    title: 'Leg Machines + Reformer Pilates Align',
+                    shortTitle: 'Legs + Align',
+                    badgeClass: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+                    borderClass: 'border-l-indigo-500',
+                    duration: '75–90 min',
+                    focus: 'Quad/Hamstring/Glute Machines + Reformer Alignment',
+                    isStrength: true,
+                    exercises: [
+                        'Leg Extension Machine: 3 sets × 12 reps (60s rest) — slow 2s lower for knee stability',
+                        'Leg Curl Machine: 3 sets × 12 reps (60s rest) — hamstring protection',
+                        'Overhang Leg Press Machine: 3 sets × 10 reps (90s rest) — heels planted, full control',
+                        'Hip Adductor & Abductor Machine: 3 sets × 15 reps each (45s rest) — prevents hip drop on long runs',
+                        'Reformer Pilates Align (after machines): 45–50 min spinal alignment, pelvic control & deep core'
+                    ],
+                    preMeal: '45–60 min before: 1 banana + 150g Greek yogurt (25g carbs, 15g protein) to fuel both lifting and Pilates.',
+                    duringMeal: '500–750ml water with electrolytes; sip between gym machines and Reformer class.',
+                    postMeal: 'Within 45 min: High-protein meal (1.95 g/kg daily target) + complex carbs (oats, quinoa, or sweet potato).'
+                },
+                arms_sprints: {
+                    id: 'arms_sprints',
+                    title: 'Upper Body Machines + Sprint Session',
+                    shortTitle: 'Arms + Sprints',
+                    badgeClass: 'bg-rose-100 text-rose-800 border-rose-200',
+                    borderClass: 'border-l-rose-500',
+                    duration: '70–85 min',
+                    focus: 'Upper-Body Posture + Treadmill, Track or Hill Sprints',
+                    isStrength: true,
+                    exercises: [
+                        'Chest Press Machine: 3 sets × 12 reps (60s rest) — strong ribcage & breathing posture',
+                        'Lat Pulldown Machine: 3 sets × 12 reps (60s rest) — upright posture at km 16+',
+                        'Pectoral Fly Machine: 2 sets × 15 reps (45s rest) — opens chest for better arm drive',
+                        'Shoulder Press Machine: 3 sets × 10 reps (60s rest) — shoulder endurance on runs',
+                        'Bicep Curls: 3 sets × 12 reps (45s rest) — efficient elbow swing',
+                        'Sprints (Choose 1): Treadmill 8×30s fast / 90s walk • Track 6×400m • Hill Sprints 6×45s uphill climbs'
+                    ],
+                    preMeal: '60–90 min before: Fast-digesting carbs (2 slices toast with honey or half bagel, low fiber).',
+                    duringMeal: 'Sip water between machines and sprint reps; add electrolytes if sweating heavily.',
+                    postMeal: 'Within 30 min: 3:1 Carb-to-Protein recovery smoothie or chocolate milk + lean protein dinner.'
+                },
+                reformer_athletic: {
+                    id: 'reformer_athletic',
+                    title: 'Reformer Pilates Athletic (Only)',
+                    shortTitle: 'Reformer Athletic',
+                    badgeClass: 'bg-purple-100 text-purple-800 border-purple-200',
+                    borderClass: 'border-l-purple-500',
+                    duration: '50 min',
+                    focus: 'Athletic Core Stability, Single-Leg Control & Running Economy',
+                    isStrength: true,
+                    exercises: [
+                        'Dynamic Reformer Pilates Athletic class ONLY — no heavy gym machines today',
+                        'Focus on jumpboard/explosive spring work, single-leg footwork & anti-rotation core',
+                        'Keep pelvis level and exhale through effort to mirror efficient running breathing'
+                    ],
+                    preMeal: '45 min before: Light snack (apple slices with 1 tbsp peanut butter or 2 rice cakes).',
+                    duringMeal: 'Plain water (300–500ml).',
+                    postMeal: 'Lean protein (chicken, fish, eggs, tofu) + roasted vegetables + brown rice or baby potatoes.'
+                },
+                rest: {
+                    id: 'rest',
+                    title: 'Rest Day — Active Recovery & Mobility',
+                    shortTitle: 'Rest Day',
+                    badgeClass: 'bg-amber-100 text-amber-900 border-amber-200',
+                    borderClass: 'border-l-amber-400',
+                    duration: 'Recovery',
+                    focus: 'Active recovery, hydration & mobility',
+                    isStrength: false,
+                    exercises: [
+                        'Zero-impact recovery day — let tendons and muscles rebuild stronger',
+                        'Optional 15–20 min leisurely walk together',
+                        '10 min foam rolling (calves, quads, glutes) + gentle hip flexor stretches'
+                    ],
+                    preMeal: 'Anti-inflammatory whole foods (berries, omega-3 fish/walnuts, leafy greens).',
+                    duringMeal: 'Hydration target: Drink 30–35ml water per kg body mass steadily across the day.',
+                    postMeal: 'Steady protein (1.6 g/kg) with moderate carbs to support muscle repair.'
+                },
+                long_run: {
+                    id: 'long_run',
+                    title: 'Long Distance Easy Run (Friday)',
+                    shortTitle: 'Long Easy Run',
+                    badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                    borderClass: 'border-l-emerald-500',
+                    duration: 'Scales Weekly',
+                    focus: 'Aerobic Stamina & 45-Min Gel Practice',
+                    isStrength: false,
+                    exercises: [
+                        'Run comfortably at conversational pace (7:30–7:45/km) for the first two-thirds',
+                        'In Peak Weeks: finish final 3–4 km at Peninsula goal pace (7:06/km)',
+                        'Carry water & practice energy gels at 45 min and 90 min whenever run > 60 min'
+                    ],
+                    preMeal: '90–120 min before: Oats with banana & honey or bagel with jam (50–70g carbs) + 500ml electrolytes.',
+                    duringMeal: 'GEL RULE: Take 1 gel (22–25g carbs) at 45 min and 1 gel at 90 min with 150ml water when > 60 min.',
+                    postMeal: 'Within 30 min: Recovery shake/snack (3:1 carb:protein), followed by a hearty protein + carb lunch.'
+                },
+                easy_run: {
+                    id: 'easy_run',
+                    title: 'parkrun (5 km) / Easy Shorter Run',
+                    shortTitle: 'parkrun / Easy',
+                    badgeClass: 'bg-teal-100 text-teal-800 border-teal-200',
+                    borderClass: 'border-l-teal-500',
+                    duration: '5 km Easy',
+                    focus: 'Social 5 km parkrun or Easy Shakeout Run',
+                    isStrength: false,
+                    exercises: [
+                        'Run Saturday parkrun (5 km) or an easy shorter run together (7:15–7:45/km)',
+                        'Keep legs loose after Friday’s Long Run — enjoy the community vibe!'
+                    ],
+                    preMeal: 'Optional 1/2 banana or 2 dates + 250ml water before starting.',
+                    duringMeal: 'Water only (no gels needed under 60 min).',
+                    postMeal: 'Post-parkrun coffee & balanced breakfast (eggs on sourdough or Greek yogurt bowl).'
+                },
+                shakeout_run: {
+                    id: 'shakeout_run',
+                    title: 'Pre-Race Shakeout + Carb Load',
+                    shortTitle: 'Shakeout + Carbs',
+                    badgeClass: 'bg-cyan-100 text-cyan-800 border-cyan-200',
+                    borderClass: 'border-l-cyan-500',
+                    duration: '20 min + Carbs',
+                    focus: 'Leg Freshness & Glycogen Loading',
+                    isStrength: false,
+                    exercises: [
+                        '20 min ultra-easy shuffle jog + 3 × 60m relaxed strides',
+                        'Pin race number, lay out shoes, socks, anti-chafe balm & gels tonight',
+                        'Early low-fiber carb dinner (white rice/pasta + lean chicken/fish) & early sleep'
+                    ],
+                    preMeal: 'Light carb breakfast (toast + honey + banana) + sip electrolytes all day.',
+                    duringMeal: 'Water only.',
+                    postMeal: 'Carb-load dinner targeting ~6.8g carbs/kg across the day.'
+                },
+                race_day: {
+                    id: 'race_day',
+                    title: 'RACE DAY! Half Marathon (21.1 km)',
+                    shortTitle: 'RACE DAY 21.1km',
+                    badgeClass: 'bg-amber-200 text-amber-950 border-amber-400',
+                    borderClass: 'border-l-amber-500',
+                    duration: '21.1 km Goal Event',
+                    focus: 'Pacing Discipline, Gels & Finishing Together',
+                    isStrength: false,
+                    exercises: [
+                        '15 min before batch start: light jog + dynamic leg swings + 3 × 50m strides',
+                        'First 5 km: Hold disciplined target pace — don’t burn matches early!',
+                        'Gels: Gel #1 at 45 min, Gel #2 at 90 min, optional Gel #3 at 125 min with water'
+                    ],
+                    preMeal: '2.5–3 hrs before gun: Familiar high-carb, low-fiber breakfast + 500ml electrolytes.',
+                    duringMeal: '15 min before start: 1 gel with water. Race: 1 gel at 45 min + 1 gel at 90 min.',
+                    postMeal: 'Electrolytes + 30g protein & 80g carbs within 45 min — then celebrate together!'
+                }
+            };
+
+            const SOS_TIPS = {
+                mood: {
+                    tag: 'Accountability Coach',
+                    title: 'The 10-Minute Partner Rule',
+                    body: 'Agree together: "We only have to lace up and move for 10 minutes." Once blood flow reaches your calves and endorphins rise at minute 11, momentum takes over. You never regret a finished session!'
+                },
+                craving: {
+                    tag: 'Dietician Chocolate Swap',
+                    title: 'Smart Chocolate Craving Swaps',
+                    body: 'Chocolate cravings often signal mild magnesium depletion! Try 2 squares of 85% Lindt dark chocolate + a banana, or Greek yogurt mixed with raw cacao powder. Save bigger treats for right after Friday’s Long Run when muscles shuttle glucose into glycogen.'
+                },
+                sore: {
+                    tag: 'Recovery & Load Management',
+                    title: 'Listen to Your Legs — Use "Set Rest"!',
+                    body: 'If you are feeling sore or fatigued, click "Set Rest" on today’s card in the Weekly Plan to convert it into an active recovery day with mobility & hydration. One smart rest day prevents two weeks of injury!'
+                }
+            };
+
+            // -----------------------------------------------------------------
+            // 2. STATE & LOCALSTORAGE
+            // -----------------------------------------------------------------
+            const DEFAULT_STATE = {
+                activeProfile: 'together', // 'together' | 'riaan' | 'leoni'
+                activeTab: 'weekly',       // 'weekly' | 'races' | 'meals' | 'checkin' | 'cheat'
+                weekOffset: 0,
+                selectedDayIndex: 0,       // 0=Mon ... 6=Sun
+                baseEasyKm: 5.0,
+                baseLongKm: 10.0,
+                race1: {
+                    name: 'Balwin Sport Peninsula Half Marathon',
+                    date: '2027-02-21',
+                    goalTime: '2:30:00'
+                },
+                race2: {
+                    name: 'Totalsports Two Oceans Half Marathon',
+                    date: '2027-04-03',
+                    goalTime: '2:22:00'
+                },
+                // Default Gym + Reformer Pilates + Running schedule
+                schedule: ['legs_pilates', 'arms_sprints', 'reformer_athletic', 'rest', 'long_run', 'easy_run', 'rest'],
+                // Manual "Set Rest" overrides stored per weekOffset_dayIndex -> original workoutId
+                restOverrides: {},
+                completed: {},
+                profiles: {
+                    riaan: {
+                        name: 'Riaan',
+                        weight: 82.0,
+                        height: 178,
+                        waist: 88.0,
+                        history: [
+                            { date: '2026-12-11', weight: 82.8, waist: 89.0 },
+                            { date: '2026-12-18', weight: 82.3, waist: 88.5 },
+                            { date: '2026-12-25', weight: 82.0, waist: 88.0 }
+                        ]
+                    },
+                    leoni: {
+                        name: 'Leoni',
+                        weight: 73.0,
+                        height: 166,
+                        waist: 78.0,
+                        history: [
+                            { date: '2026-12-11', weight: 73.8, waist: 79.0 },
+                            { date: '2026-12-18', weight: 73.4, waist: 78.5 },
+                            { date: '2026-12-25', weight: 73.0, waist: 78.0 }
+                        ]
+                    }
+                },
+                cheat: {
+                    name: 'Bar-One Chocolate (55g)',
+                    kcal: 250,
+                    sugar: 31
+                },
+                activeSosMode: 'mood'
+            };
+
+            let state = loadState();
+            let draggedIndex = null;
+            let cloudUnsubscribe = null;
+            let cloudDb = null;
+            let cloudUserId = null;
+            let isApplyingRemoteState = false;
+            let cloudSaveTimer = null;
+            let cloudStatus = 'local'; // 'local' | 'syncing' | 'live' | 'error'
+
+            function loadCloudConfig() {
+                try {
+                    const raw = localStorage.getItem(CLOUD_CFG_KEY);
+                    if (raw) return JSON.parse(raw);
+                } catch (e) {
+                    console.warn('Cloud config load error:', e);
+                }
+                return { roomCode: 'vdb-stridesync', firebaseJson: '' };
+            }
+
+            function saveCloudConfig(cfg) {
+                try {
+                    localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cfg));
+                } catch (e) {
+                    console.warn('Cloud config save error:', e);
+                }
+            }
+
+            function setCloudStatus(status, label) {
+                cloudStatus = status;
+                const dot = document.getElementById('cloud-status-dot');
+                const text = document.getElementById('cloud-status-text');
+                if (!dot || !text) return;
+                dot.className = 'w-2 h-2 rounded-full ' + (
+                    status === 'live' ? 'bg-emerald-500 animate-pulse' :
+                    status === 'syncing' ? 'bg-amber-500 animate-ping' :
+                    status === 'error' ? 'bg-rose-500' : 'bg-slate-400'
+                );
+                text.textContent = label || (
+                    status === 'live' ? 'Live Cloud Sync' :
+                    status === 'syncing' ? 'Syncing...' :
+                    status === 'error' ? 'Sync Error' : 'Local Only'
+                );
+            }
+
+            function getHouseholdDocRef(cfg) {
+                if (!cloudDb || !cloudUserId) return null;
+                const appId = (cfg && cfg.firebaseConfig && cfg.firebaseConfig.projectId) || 'vdb-stridesync';
+                const safeRoom = String(cfg.roomCode || 'vdb-stridesync').trim().replace(/[^a-zA-Z0-9_-]/g, '_') || 'vdb-stridesync';
+                return doc(cloudDb, 'artifacts', appId, 'public', 'data', 'households', safeRoom);
+            }
+
+            async function initCloudSync() {
+                if (cloudUnsubscribe) {
+                    try { cloudUnsubscribe(); } catch (e) {}
+                    cloudUnsubscribe = null;
+                }
+                const cfg = loadCloudConfig();
+                let parsedConfig = null;
+                if (cfg.firebaseJson && cfg.firebaseJson.trim()) {
+                    try {
+                        parsedConfig = JSON.parse(cfg.firebaseJson.trim());
+                    } catch (e) {
+                        setCloudStatus('error', 'Invalid JSON');
+                        return;
+                    }
+                } else if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    try {
+                        parsedConfig = JSON.parse(__firebase_config);
+                    } catch (e) {}
+                }
+
+                if (!parsedConfig || !parsedConfig.apiKey || !parsedConfig.projectId) {
+                    setCloudStatus('local', 'Local Only');
+                    return;
+                }
+
+                try {
+                    setCloudStatus('syncing', 'Connecting...');
+                    const existingApps = getApps();
+                    for (const app of existingApps) {
+                        await deleteApp(app);
+                    }
+                    const app = initializeApp(parsedConfig);
+                    const auth = getAuth(app);
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    cloudUserId = auth.currentUser?.uid || 'household-user';
+                    cloudDb = getFirestore(app);
+
+                    const docRef = getHouseholdDocRef({ ...cfg, firebaseConfig: parsedConfig });
+                    if (!docRef) {
+                        setCloudStatus('error', 'Sync Error');
+                        return;
+                    }
+
+                    cloudUnsubscribe = onSnapshot(docRef, (snap) => {
+                        if (snap.exists()) {
+                            const remote = snap.data();
+                            if (remote && remote.state) {
+                                isApplyingRemoteState = true;
+                                state = {
+                                    ...DEFAULT_STATE,
+                                    ...remote.state,
+                                    restOverrides: remote.state.restOverrides || {},
+                                    completed: remote.state.completed || {},
+                                    race1: { ...DEFAULT_STATE.race1, ...(remote.state.race1 || {}) },
+                                    race2: { ...DEFAULT_STATE.race2, ...(remote.state.race2 || {}) },
+                                    profiles: {
+                                        riaan: { ...DEFAULT_STATE.profiles.riaan, ...(remote.state.profiles?.riaan || {}) },
+                                        leoni: { ...DEFAULT_STATE.profiles.leoni, ...(remote.state.profiles?.leoni || {}) }
+                                    },
+                                    cheat: { ...DEFAULT_STATE.cheat, ...(remote.state.cheat || {}) }
+                                };
+                                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+                                renderAll();
+                                isApplyingRemoteState = false;
+                            }
+                        } else {
+                            // Seed initial shared household document
+                            setDoc(docRef, {
+                                updatedAt: Date.now(),
+                                updatedBy: cloudUserId,
+                                state
+                            }, { merge: true }).catch(() => {});
+                        }
+                        setCloudStatus('live', 'Live Cloud Sync');
+                    }, (err) => {
+                        console.warn('Firestore snapshot error:', err);
+                        setCloudStatus('error', 'Sync Error');
+                    });
+                } catch (err) {
+                    console.warn('Firebase init error:', err);
+                    setCloudStatus('error', 'Sync Error');
+                }
+            }
+
+            async function pushStateToCloud(immediate = false) {
+                if (isApplyingRemoteState) return;
+                const cfg = loadCloudConfig();
+                if (!cfg.firebaseJson || !cloudDb || !cloudUserId) return;
+
+                const doPush = async () => {
+                    try {
+                        setCloudStatus('syncing', 'Syncing...');
+                        const parsedConfig = JSON.parse(cfg.firebaseJson.trim());
+                        const docRef = getHouseholdDocRef({ ...cfg, firebaseConfig: parsedConfig });
+                        if (!docRef) return;
+                        await setDoc(docRef, {
+                            updatedAt: Date.now(),
+                            updatedBy: cloudUserId,
+                            state
+                        }, { merge: true });
+                        setCloudStatus('live', 'Live Cloud Sync');
+                    } catch (e) {
+                        console.warn('Cloud push failed:', e);
+                        setCloudStatus('error', 'Sync Error');
+                    }
+                };
+
+                if (immediate) {
+                    clearTimeout(cloudSaveTimer);
+                    await doPush();
+                } else {
+                    clearTimeout(cloudSaveTimer);
+                    cloudSaveTimer = setTimeout(doPush, 350);
+                }
+            }
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        return {
+                            ...DEFAULT_STATE,
+                            ...parsed,
+                            restOverrides: parsed.restOverrides || {},
+                            completed: parsed.completed || {},
+                            race1: { ...DEFAULT_STATE.race1, ...(parsed.race1 || {}) },
+                            race2: { ...DEFAULT_STATE.race2, ...(parsed.race2 || {}) },
+                            profiles: {
+                                riaan: { ...DEFAULT_STATE.profiles.riaan, ...(parsed.profiles?.riaan || {}) },
+                                leoni: { ...DEFAULT_STATE.profiles.leoni, ...(parsed.profiles?.leoni || {}) }
+                            },
+                            cheat: { ...DEFAULT_STATE.cheat, ...(parsed.cheat || {}) }
+                        };
+                    }
+                } catch (e) {
+                    console.warn('Failed to load state:', e);
+                }
+                return JSON.parse(JSON.stringify(DEFAULT_STATE));
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) {
+                    console.warn('Failed to save state:', e);
+                }
+                pushStateToCloud(false);
+            }
+
+            // -----------------------------------------------------------------
+            // 3. DATE, PACE & PERIODIZATION HELPERS
+            // -----------------------------------------------------------------
+            function parseTimeToSeconds(str) {
+                const parts = String(str || '2:30:00').trim().split(':').map(Number);
+                if (parts.length === 3) return (parts[0] * 3600) + (parts[1] * 60) + (parts[2] || 0);
+                if (parts.length === 2) return (parts[0] * 60) + (parts[1] || 0);
+                return 9000;
+            }
+
+            function formatPace(goalTimeStr, distKm = 21.1) {
+                const secPerKm = parseTimeToSeconds(goalTimeStr) / distKm;
+                const m = Math.floor(secPerKm / 60);
+                const s = Math.round(secPerKm % 60);
+                return `${m}:${s < 10 ? '0' : ''}${s}`;
+            }
+
+            function formatSplit(goalTimeStr, km) {
+                const splitSec = Math.round((parseTimeToSeconds(goalTimeStr) / 21.1) * km);
+                const h = Math.floor(splitSec / 3600);
+                const m = Math.floor((splitSec % 3600) / 60);
+                const s = splitSec % 60;
+                return h > 0
+                    ? `${h}:${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`
+                    : `${m}:${s < 10 ? '0' : ''}${s}`;
+            }
+
+            function getWeekMonday(offset = 0) {
+                const now = new Date();
+                const day = now.getDay();
+                const diff = now.getDate() - day + (day === 0 ? -6 : 1) + (offset * 7);
+                const mon = new Date(now.getFullYear(), now.getMonth(), diff);
+                mon.setHours(0, 0, 0, 0);
+                return mon;
+            }
+
+            function toISODate(d) {
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return `${y}-${m}-${day}`;
+            }
+
+            function formatShortDate(d) {
+                return d.toLocaleDateString('en-ZA', { day: 'numeric', month: 'short' });
+            }
+
+            function daysUntil(dateStr) {
+                const target = new Date(dateStr + 'T00:00:00');
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                return Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+            }
+
+            function getPeriodization(weekOffset) {
+                const monday = getWeekMonday(weekOffset);
+                const sunday = new Date(monday);
+                sunday.setDate(monday.getDate() + 6);
+
+                const r1Date = new Date(state.race1.date + 'T00:00:00');
+                const r2Date = new Date(state.race2.date + 'T00:00:00');
+
+                let raceDayIndex = -1;
+                let activeRace = null;
+                let phase = 'base_build';
+                let phaseTitle = 'Base & Aerobic Build';
+                let phaseNote = 'Mon: Legs + Reformer Align • Tue: Arms + Sprints • Wed: Reformer Athletic • Fri: Long Easy Run • Sat: parkrun/Easy.';
+
+                for (let i = 0; i < 7; i++) {
+                    const d = new Date(monday);
+                    d.setDate(monday.getDate() + i);
+                    const iso = toISODate(d);
+                    if (iso === state.race1.date) {
+                        raceDayIndex = i;
+                        activeRace = state.race1;
+                        phase = 'race1_week';
+                    } else if (iso === state.race2.date) {
+                        raceDayIndex = i;
+                        activeRace = state.race2;
+                        phase = 'race2_week';
+                    }
+                }
+
+                if (phase === 'race1_week') {
+                    phaseTitle = 'Peninsula Taper & Race Week';
+                    phaseNote = `Taper volume drop. Sunday ${formatShortDate(r1Date)} = RACE DAY: Peninsula Half (${state.race1.goalTime})!`;
+                } else if (phase === 'race2_week') {
+                    phaseTitle = 'Two Oceans Race Week';
+                    phaseNote = `Saturday ${formatShortDate(r2Date)} = RACE DAY: Two Oceans Half! Friday shifts to Shakeout + Carb Load; Sunday = Post-Race Rest.`;
+                } else if (sunday < r1Date) {
+                    const weeksToR1 = Math.ceil((r1Date.getTime() - monday.getTime()) / (7 * 24 * 3600 * 1000));
+                    if (weeksToR1 <= 4) {
+                        phase = 'peak_r1';
+                        phaseTitle = 'Peninsula Peak';
+                        phaseNote = `Friday long runs peak at 18–19 km with ${formatPace(state.race1.goalTime)}/km goal-pace finishes & 45-min gel drills.`;
+                    }
+                } else if (monday > r1Date && sunday < r2Date) {
+                    const weeksAfterR1 = Math.floor((monday.getTime() - r1Date.getTime()) / (7 * 24 * 3600 * 1000));
+                    if (weeksAfterR1 === 0) {
+                        phase = 'recovery_r1';
+                        phaseTitle = 'Post-Peninsula Recovery';
+                        phaseNote = 'Gentle recovery week after your 21.1 km qualifier before starting Two Oceans hill repeats.';
+                    } else {
+                        phase = 'two_oceans_hills';
+                        phaseTitle = 'Two Oceans Hill Repeats';
+                        phaseNote = 'Tuesday Hill Sprints build climbing strength for Southern Cross Drive & Edinburgh Drive.';
+                    }
+                } else if (monday > r2Date) {
+                    phase = 'recovery_r2';
+                    phaseTitle = 'Post-Two Oceans Recovery';
+                    phaseNote = 'Celebration & reverse-taper recovery after conquering both 2027 Cape Town Half Marathons!';
+                }
+
+                let easyKm = state.baseEasyKm;
+                let longKm = state.baseLongKm;
+                const w = Math.max(0, weekOffset);
+
+                if (phase === 'base_build') {
+                    easyKm = 5.0;
+                    longKm = Math.min(16.0, +(state.baseLongKm + w * 1.2).toFixed(1));
+                } else if (phase === 'peak_r1') {
+                    const weeksOut = Math.max(2, Math.ceil((r1Date.getTime() - monday.getTime()) / (7 * 24 * 3600 * 1000)));
+                    easyKm = 5.0;
+                    longKm = weeksOut === 2 ? 18.0 : 19.0;
+                } else if (phase === 'race1_week') {
+                    easyKm = 3.0;
+                    longKm = 6.0;
+                } else if (phase === 'recovery_r1') {
+                    easyKm = 4.0;
+                    longKm = 8.0;
+                } else if (phase === 'two_oceans_hills') {
+                    const weeksOut = Math.max(2, Math.ceil((r2Date.getTime() - monday.getTime()) / (7 * 24 * 3600 * 1000)));
+                    easyKm = 5.0;
+                    longKm = weeksOut === 2 ? 14.0 : 18.5;
+                } else if (phase === 'race2_week') {
+                    easyKm = 0;
+                    longKm = 3.0;
+                } else {
+                    easyKm = 4.5;
+                    longKm = 7.0;
+                }
+
+                // Base planned schedule (before manual rest toggles)
+                const plannedSchedule = [...state.schedule];
+                if (raceDayIndex !== -1) {
+                    plannedSchedule[raceDayIndex] = 'race_day';
+                    if (raceDayIndex === 5) {
+                        plannedSchedule[4] = 'shakeout_run';
+                        plannedSchedule[6] = 'rest';
+                    } else if (raceDayIndex === 6) {
+                        plannedSchedule[5] = 'shakeout_run';
+                    }
+                }
+
+                // Active schedule (applying one-click "Set Rest" overrides)
+                const effectiveSchedule = plannedSchedule.map((wId, idx) => {
+                    const key = `${weekOffset}_${idx}`;
+                    if (state.restOverrides && state.restOverrides[key]) {
+                        return 'rest';
+                    }
+                    return wId;
+                });
+
+                return {
+                    monday,
+                    sunday,
+                    phase,
+                    phaseTitle,
+                    phaseNote,
+                    activeRace,
+                    raceDayIndex,
+                    easyKm,
+                    longKm,
+                    plannedSchedule,
+                    effectiveSchedule
+                };
+            }
+
+            function getWorkoutDistance(workoutId, period) {
+                if (workoutId === 'easy_run') return period.easyKm;
+                if (workoutId === 'long_run') return period.longKm;
+                if (workoutId === 'arms_sprints') return 5.0;
+                if (workoutId === 'shakeout_run') return 3.0;
+                if (workoutId === 'race_day') return 21.1;
+                return 0;
+            }
+
+            // -----------------------------------------------------------------
+            // 4. NUTRITION & MACRO CALCULATOR
+            // -----------------------------------------------------------------
+            function calculateNutrition(profileKey, workoutId, distKm) {
+                const p = state.profiles[profileKey];
+                const isMale = profileKey === 'riaan';
+
+                const bmr = isMale
+                    ? (10 * p.weight) + (6.25 * p.height) - (5 * 34) + 5
+                    : (10 * p.weight) + (6.25 * p.height) - (5 * 32) - 161;
+
+                let calories = Math.round(bmr * 1.40);
+                let proteinPerKg = 1.6;
+                let carbsPerKg = 2.8;
+
+                if (workoutId === 'legs_pilates' || workoutId === 'reformer_athletic') {
+                    proteinPerKg = 1.95;
+                    carbsPerKg = 3.8;
+                    calories += workoutId === 'legs_pilates' ? 280 : 180;
+                } else if (workoutId === 'arms_sprints') {
+                    proteinPerKg = 1.95;
+                    carbsPerKg = 4.6;
+                    calories += 320;
+                } else if (workoutId === 'easy_run') {
+                    proteinPerKg = 1.6;
+                    carbsPerKg = 4.0;
+                    calories += Math.round(distKm * p.weight * 0.95);
+                } else if (workoutId === 'shakeout_run') {
+                    proteinPerKg = 1.6;
+                    carbsPerKg = 6.8;
+                    calories += 350;
+                } else if (workoutId === 'long_run' || workoutId === 'race_day') {
+                    const runKm = workoutId === 'race_day' ? 21.1 : distKm;
+                    proteinPerKg = 1.75;
+                    carbsPerKg = 6.0;
+                    calories += Math.round(runKm * p.weight * 1.0);
+                }
+
+                const protein = Math.round(p.weight * proteinPerKg);
+                const carbs = Math.round(p.weight * carbsPerKg);
+                const fats = Math.max(45, Math.round((calories - (protein * 4) - (carbs * 4)) / 9));
+
+                // Gel timing for runs > 60 min
+                const goalPaceStr = formatPace(state.race1.goalTime, 21.1);
+                const paceParts = goalPaceStr.split(':').map(Number);
+                const paceMin = paceParts[0] + (paceParts[1] / 60) + (workoutId === 'long_run' ? 0.35 : 0);
+                const estMinutes = Math.round(distKm * paceMin);
+                const gelsNeeded = estMinutes > 60 ? Math.max(1, Math.floor(estMinutes / 45)) : 0;
+
+                return {
+                    calories,
+                    protein,
+                    carbs,
+                    fats,
+                    proteinPerKg,
+                    estMinutes,
+                    gelsNeeded
+                };
+            }
+
+            // -----------------------------------------------------------------
+            // 5. RENDERING
+            // -----------------------------------------------------------------
+            function renderAll() {
+                renderHeader();
+                renderBanner();
+                renderProfileStrip();
+                renderCalendarGrid();
+                renderSelectedDayInspector();
+                renderRaceView();
+                renderMealsView();
+                renderCheckinView();
+                renderCheatView();
+            }
+
+            function renderHeader() {
+                ['together', 'riaan', 'leoni'].forEach(prof => {
+                    const btn = document.getElementById(`btn-profile-${prof}`);
+                    if (!btn) return;
+                    btn.className = state.activeProfile === prof
+                        ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-white text-slate-900 shadow-sm'
+                        : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+                });
+
+                const d1 = daysUntil(state.race1.date);
+                const d2 = daysUntil(state.race2.date);
+                document.getElementById('header-countdown-r1').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Peninsula: ${d1 > 0 ? d1 + 'd' : (d1 === 0 ? 'TODAY' : 'Done')}`;
+                document.getElementById('header-countdown-r2').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Two Oceans: ${d2 > 0 ? d2 + 'd' : (d2 === 0 ? 'TODAY' : 'Done')}`;
+
+                ['weekly', 'races', 'meals', 'checkin', 'cheat'].forEach(tab => {
+                    const btn = document.getElementById(`nav-tab-${tab}`);
+                    const view = document.getElementById(`view-${tab}`);
+                    if (btn) {
+                        btn.className = state.activeTab === tab
+                            ? 'nav-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white shadow-sm whitespace-nowrap transition'
+                            : 'nav-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition';
+                    }
+                    if (view) {
+                        if (state.activeTab === tab) view.classList.remove('hidden');
+                        else view.classList.add('hidden');
+                    }
+                });
+            }
+
+            function renderBanner() {
+                const period = getPeriodization(state.weekOffset);
+                document.getElementById('banner-phase-pill').textContent = period.phaseTitle;
+                document.getElementById('banner-date-range').textContent = `${formatShortDate(period.monday)} – ${formatShortDate(period.sunday)} ${period.sunday.getFullYear()}`;
+                document.getElementById('banner-headline').textContent = `${period.phaseTitle} • Fri Long: ${period.longKm} km | Sat parkrun: ${period.easyKm > 0 ? period.easyKm + ' km' : '21.1 km Race'}`;
+                document.getElementById('banner-subtext').textContent = period.phaseNote;
+
+                const curBtn = document.getElementById('btn-current-week');
+                curBtn.textContent = state.weekOffset === 0 ? 'Current Week' : (state.weekOffset > 0 ? `Wk +${state.weekOffset}` : `Wk ${state.weekOffset}`);
+            }
+
+            function renderProfileStrip() {
+                const container = document.getElementById('profile-summary-strip');
+                const period = getPeriodization(state.weekOffset);
+
+                let plannedKm = 0;
+                let activeKm = 0;
+                let strengthSessions = 0;
+                let overrideCount = 0;
+
+                for (let i = 0; i < 7; i++) {
+                    plannedKm += getWorkoutDistance(period.plannedSchedule[i], period);
+                    activeKm += getWorkoutDistance(period.effectiveSchedule[i], period);
+                    if (WORKOUTS[period.effectiveSchedule[i]]?.isStrength) strengthSessions++;
+                    if (state.restOverrides && state.restOverrides[`${state.weekOffset}_${i}`]) overrideCount++;
+                }
+
+                plannedKm = +plannedKm.toFixed(1);
+                activeKm = +activeKm.toFixed(1);
+
+                const restoreAllBtn = document.getElementById('btn-restore-all-rests');
+                if (restoreAllBtn) {
+                    if (overrideCount > 0) restoreAllBtn.classList.remove('hidden');
+                    else restoreAllBtn.classList.add('hidden');
+                }
+
+                const selWorkoutId = period.effectiveSchedule[state.selectedDayIndex];
+                const selDist = getWorkoutDistance(selWorkoutId, period);
+                const rNut = calculateNutrition('riaan', selWorkoutId, selDist);
+                const lNut = calculateNutrition('leoni', selWorkoutId, selDist);
+
+                if (state.activeProfile === 'together') {
+                    container.innerHTML = `
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Weekly Training Totals</span>
+                                    ${overrideCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">${overrideCount} Rest Override${overrideCount > 1 ? 's' : ''}</span>` : ''}
+                                </div>
+                                <div class="mt-2 flex items-baseline gap-2">
+                                    <span class="text-2xl font-extrabold text-slate-900">${activeKm} km</span>
+                                    <span class="text-xs text-slate-500">active ${activeKm !== plannedKm ? `(of ${plannedKm} km planned)` : ''}</span>
+                                </div>
+                                <p class="text-[11px] text-slate-500 mt-1">Strength / Pilates: <strong class="text-slate-800">${strengthSessions} sessions</strong></p>
+                            </div>
+
+                            <div class="bg-white rounded-2xl border border-indigo-200 p-4 shadow-sm">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                                        <span class="font-extrabold text-sm text-slate-900">Riaan • ${DAYS[state.selectedDayIndex]}</span>
+                                    </div>
+                                    <span class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">${state.profiles.riaan.weight} kg</span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2 mt-2.5 text-center">
+                                    <div class="bg-slate-50 rounded-xl p-2"><div class="text-[10px] text-slate-500">Calories</div><div class="text-sm font-extrabold text-slate-900">${rNut.calories}</div></div>
+                                    <div class="bg-indigo-50 rounded-xl p-2"><div class="text-[10px] text-indigo-700 font-semibold">Protein</div><div class="text-sm font-extrabold text-indigo-900">${rNut.protein}g</div></div>
+                                    <div class="bg-emerald-50 rounded-xl p-2"><div class="text-[10px] text-emerald-700 font-semibold">Carbs</div><div class="text-sm font-extrabold text-emerald-900">${rNut.carbs}g</div></div>
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-2xl border border-rose-200 p-4 shadow-sm">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                                        <span class="font-extrabold text-sm text-slate-900">Leoni • ${DAYS[state.selectedDayIndex]}</span>
+                                    </div>
+                                    <span class="text-[11px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded">${state.profiles.leoni.weight} kg</span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2 mt-2.5 text-center">
+                                    <div class="bg-slate-50 rounded-xl p-2"><div class="text-[10px] text-slate-500">Calories</div><div class="text-sm font-extrabold text-slate-900">${lNut.calories}</div></div>
+                                    <div class="bg-rose-50 rounded-xl p-2"><div class="text-[10px] text-rose-700 font-semibold">Protein</div><div class="text-sm font-extrabold text-rose-900">${lNut.protein}g</div></div>
+                                    <div class="bg-emerald-50 rounded-xl p-2"><div class="text-[10px] text-emerald-700 font-semibold">Carbs</div><div class="text-sm font-extrabold text-emerald-900">${lNut.carbs}g</div></div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    const key = state.activeProfile;
+                    const prof = state.profiles[key];
+                    const nut = key === 'riaan' ? rNut : lNut;
+                    const accent = key === 'riaan' ? 'indigo' : 'rose';
+
+                    container.innerHTML = `
+                        <div class="bg-white rounded-2xl border border-${accent}-200 p-4 sm:p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-center">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full bg-${accent}-500"></span>
+                                    <h3 class="font-extrabold text-base text-slate-900">${prof.name}'s View</h3>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1">Active: <strong>${activeKm} km</strong> • Strength: <strong>${strengthSessions}</strong> • Wt: <strong>${prof.weight} kg</strong></p>
+                            </div>
+                            <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+                                <div class="text-[11px] font-semibold text-slate-500">${DAYS[state.selectedDayIndex]} Calories</div>
+                                <div class="text-xl font-extrabold text-slate-900">${nut.calories} <span class="text-xs font-normal text-slate-500">kcal</span></div>
+                            </div>
+                            <div class="bg-${accent}-50/70 rounded-xl p-3 border border-${accent}-100">
+                                <div class="text-[11px] font-semibold text-${accent}-700">Protein (${nut.proteinPerKg} g/kg)</div>
+                                <div class="text-xl font-extrabold text-${accent}-900">${nut.protein}g <span class="text-xs font-normal">daily</span></div>
+                            </div>
+                            <div class="bg-emerald-50/70 rounded-xl p-3 border border-emerald-100">
+                                <div class="text-[11px] font-semibold text-emerald-700">Carbs & Fats</div>
+                                <div class="text-xl font-extrabold text-emerald-900">${nut.carbs}g C <span class="text-xs font-normal text-emerald-700">/ ${nut.fats}g F</span></div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            function renderCalendarGrid() {
+                const container = document.getElementById('calendar-grid-container');
+                const period = getPeriodization(state.weekOffset);
+
+                container.innerHTML = DAYS.map((dayName, idx) => {
+                    const overrideKey = `${state.weekOffset}_${idx}`;
+                    const isRestOverride = !!(state.restOverrides && state.restOverrides[overrideKey]);
+                    const workoutId = period.effectiveSchedule[idx];
+                    const w = WORKOUTS[workoutId] || WORKOUTS.rest;
+                    const isRestDay = workoutId === 'rest';
+
+                    const dateObj = new Date(period.monday);
+                    dateObj.setDate(period.monday.getDate() + idx);
+                    const dateStr = formatShortDate(dateObj);
+
+                    const distKm = getWorkoutDistance(workoutId, period);
+                    let metricText = w.duration;
+                    if (workoutId === 'easy_run') metricText = `${distKm} km parkrun`;
+                    if (workoutId === 'long_run') metricText = `${distKm} km Long Easy`;
+                    if (workoutId === 'arms_sprints') metricText = period.phase === 'two_oceans_hills' ? 'Arms + Hill Sprints' : 'Arms + Sprints';
+                    if (workoutId === 'shakeout_run') metricText = '3.0 km Shakeout';
+                    if (workoutId === 'race_day') metricText = `21.1 km (${period.activeRace?.goalTime || '2:30:00'})`;
+
+                    const isSelected = state.selectedDayIndex === idx;
+
+                    // Top-right Set Rest / Restore button logic
+                    let restToggleBtn = '';
+                    if (isRestOverride) {
+                        restToggleBtn = `
+                            <button type="button" data-action="restore-day" data-day="${idx}" title="Restore original workout"
+                                class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-indigo-100 hover:bg-indigo-200 text-indigo-800 border border-indigo-200 transition">
+                                Restore
+                            </button>`;
+                    } else if (!isRestDay) {
+                        restToggleBtn = `
+                            <button type="button" data-action="set-rest-day" data-day="${idx}" title="Change this day to a Rest Day"
+                                class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-900 border border-slate-200 hover:border-amber-300 transition">
+                                Set Rest
+                            </button>`;
+                    }
+
+                    const cardBg = isRestDay
+                        ? (isSelected ? 'bg-amber-50/90 ring-2 ring-amber-500 border-amber-300' : 'bg-slate-50 border-slate-200 hover:bg-amber-50/40')
+                        : (isSelected ? 'bg-indigo-50/40 ring-2 ring-slate-900 border-slate-300' : 'bg-white border-slate-200 hover:bg-slate-50/70');
+
+                    return `
+                        <div
+                            draggable="true"
+                            data-day-index="${idx}"
+                            class="day-card cursor-pointer rounded-2xl border border-l-4 ${w.borderClass} ${cardBg} p-3.5 transition-all flex flex-col justify-between min-h-[195px] select-none shadow-sm"
+                        >
+                            <div>
+                                <!-- Top Row: Day + Date + Set Rest / Restore -->
+                                <div class="flex items-start justify-between gap-1 mb-2.5">
+                                    <div>
+                                        <div class="text-xs font-extrabold text-slate-900">${dayName.slice(0, 3)}</div>
+                                        <div class="text-[10px] text-slate-400 font-medium">${dateStr}</div>
+                                    </div>
+                                    ${restToggleBtn}
+                                </div>
+
+                                <!-- Category Badge -->
+                                <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold border ${w.badgeClass} mb-2">
+                                    ${w.shortTitle}
+                                </span>
+
+                                <!-- Metric & Focus -->
+                                <div class="text-sm font-extrabold ${isRestDay ? 'text-amber-900' : 'text-slate-900'}">${metricText}</div>
+                                <p class="text-[11px] text-slate-500 mt-1 leading-snug line-clamp-2">${w.focus}</p>
+                            </div>
+
+                            <!-- Bottom Move Left / Right Controls -->
+                            <div class="pt-2 mt-3 border-t border-slate-200/70 flex items-center justify-between text-[11px] text-slate-400">
+                                <span>${isRestOverride ? 'Manual Rest' : 'Drag/Swap'}</span>
+                                <div class="flex items-center gap-1">
+                                    <button type="button" data-action="move-day" data-from="${idx}" data-to="${idx === 0 ? 6 : idx - 1}" title="Move Earlier"
+                                        class="px-1.5 py-0.5 rounded bg-white hover:bg-slate-200 border border-slate-200 text-slate-700 font-bold">
+                                        ←
+                                    </button>
+                                    <button type="button" data-action="move-day" data-from="${idx}" data-to="${idx === 6 ? 0 : idx + 1}" title="Move Later"
+                                        class="px-1.5 py-0.5 rounded bg-white hover:bg-slate-200 border border-slate-200 text-slate-700 font-bold">
+                                        →
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function renderSelectedDayInspector() {
+                const container = document.getElementById('selected-day-inspector');
+                const idx = state.selectedDayIndex;
+                const dayName = DAYS[idx];
+                const period = getPeriodization(state.weekOffset);
+                const workoutId = period.effectiveSchedule[idx];
+                const w = WORKOUTS[workoutId] || WORKOUTS.rest;
+                const distKm = getWorkoutDistance(workoutId, period);
+                const isRestOverride = !!(state.restOverrides && state.restOverrides[`${state.weekOffset}_${idx}`]);
+
+                const rNut = calculateNutrition('riaan', workoutId, distKm);
+                const lNut = calculateNutrition('leoni', workoutId, distKm);
+
+                const gelBanner = (workoutId === 'long_run' || workoutId === 'race_day') && rNut.gelsNeeded > 0
+                    ? `<div class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
+                        <strong>45-Minute Gel Reminder (${distKm} km • ~${rNut.estMinutes} min):</strong>
+                        Take <strong>${rNut.gelsNeeded} gel(s)</strong> each (at <strong>45 min</strong> & <strong>90 min</strong> with 150ml water).
+                       </div>`
+                    : '';
+
+                container.innerHTML = `
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-6 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold">${dayName}</span>
+                                    <h4 class="font-extrabold text-base text-slate-900">${w.title}</h4>
+                                </div>
+                                ${isRestOverride ? `<button type="button" data-action="restore-day" data-day="${idx}" class="px-3 py-1 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-xs font-bold">Restore Original Workout</button>` : ''}
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                                <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Session Prescription</div>
+                                <ul class="space-y-2">
+                                    ${w.exercises.map(ex => `
+                                        <li class="flex items-start gap-2 text-xs text-slate-700">
+                                            <span class="text-emerald-600 font-bold mt-0.5">✓</span>
+                                            <span>${ex}</span>
+                                        </li>
+                                    `).join('')}
+                                </ul>
+                            </div>
+                            ${gelBanner}
+                        </div>
+
+                        <div class="lg:col-span-6 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-1">
+                                <h4 class="font-extrabold text-base text-slate-900">Sports Dietician Fueling (${dayName})</h4>
+                                <span class="text-[11px] font-bold text-slate-500">
+                                    Riaan: ${rNut.calories} kcal (${rNut.protein}g P) • Leoni: ${lNut.calories} kcal (${lNut.protein}g P)
+                                </span>
+                            </div>
+                            <div class="space-y-2.5">
+                                <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                                    <div class="text-[11px] font-extrabold uppercase text-emerald-800">Before</div>
+                                    <p class="text-xs text-slate-700 mt-0.5">${w.preMeal}</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200">
+                                    <div class="text-[11px] font-extrabold uppercase text-indigo-800">During (Hydration & Gels)</div>
+                                    <p class="text-xs text-slate-700 mt-0.5">${w.duringMeal}</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
+                                    <div class="text-[11px] font-extrabold uppercase text-amber-800">After (Recovery)</div>
+                                    <p class="text-xs text-slate-700 mt-0.5">${w.postMeal}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderRaceView() {
+                const setVal = (id, val) => {
+                    const el = document.getElementById(id);
+                    if (el && document.activeElement !== el) el.value = val;
+                };
+                setVal('input-race1-name', state.race1.name);
+                setVal('input-race1-date', state.race1.date);
+                setVal('input-race1-time', state.race1.goalTime);
+                setVal('input-race2-name', state.race2.name);
+                setVal('input-race2-date', state.race2.date);
+                setVal('input-race2-time', state.race2.goalTime);
+                setVal('input-base-easy', state.baseEasyKm);
+                setVal('input-base-long', state.baseLongKm);
+
+                const p1 = formatPace(state.race1.goalTime, 21.1);
+                const p2 = formatPace(state.race2.goalTime, 21.1);
+
+                document.getElementById('race-splits-card').innerHTML = `
+                    <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+                        <h4 class="font-extrabold text-sm text-amber-300">2027 Pacing & Split Tables (21.1 km)</h4>
+                        <span class="text-[11px] text-slate-400">Live Calculator</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-800 border border-slate-700 space-y-2">
+                        <div class="flex justify-between text-xs font-bold text-amber-300">
+                            <span>1. Peninsula Half (${state.race1.date})</span>
+                            <span>${state.race1.goalTime} (${p1}/km)</span>
+                        </div>
+                        <div class="grid grid-cols-4 gap-2 text-center text-xs">
+                            <div class="bg-slate-900 p-2 rounded-lg"><span class="block text-[10px] text-slate-400">5 km</span><strong>${formatSplit(state.race1.goalTime, 5)}</strong></div>
+                            <div class="bg-slate-900 p-2 rounded-lg"><span class="block text-[10px] text-slate-400">10 km</span><strong>${formatSplit(state.race1.goalTime, 10)}</strong></div>
+                            <div class="bg-slate-900 p-2 rounded-lg"><span class="block text-[10px] text-slate-400">15 km</span><strong>${formatSplit(state.race1.goalTime, 15)}</strong></div>
+                            <div class="bg-slate-900 p-2 rounded-lg"><span class="block text-[10px] text-amber-400">21.1 km</span><strong class="text-amber-300">${state.race1.goalTime}</strong></div>
+                        </div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-800 border border-slate-700 space-y-2">
+                        <div class="flex justify-between text-xs font-bold text-emerald-300">
+                            <span>2. Two Oceans Half (${state.race2.date})</span>
+                            <span>${state.race2.goalTime} (${p2}/km)</span>
+                        </div>
+                        <div class="grid grid-cols-4 gap-2 text-center text-xs">
+                            <div class="bg-slate-900 p-2 rounded-lg"><span class="block text-[10px] text-slate-400">5 km</span><strong>${formatSplit(state.race2.goalTime, 5)}</strong></div>
+                            <div class="bg-slate-900 p-2 rounded-lg"><span class="block text-[10px] text-slate-400">10 km</span><strong>${formatSplit(state.race2.goalTime, 10)}</strong></div>
+                            <div class="bg-slate-900 p-2 rounded-lg"><span class="block text-[10px] text-slate-400">15 km</span><strong>${formatSplit(state.race2.goalTime, 15)}</strong></div>
+                            <div class="bg-slate-900 p-2 rounded-lg"><span class="block text-[10px] text-emerald-400">21.1 km</span><strong class="text-emerald-300">${state.race2.goalTime}</strong></div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderMealsView() {
+                const container = document.getElementById('meals-and-strength-container');
+                const rStr = calculateNutrition('riaan', 'legs_pilates', 0);
+                const lStr = calculateNutrition('leoni', 'legs_pilates', 0);
+                const period = getPeriodization(state.weekOffset);
+                const rLong = calculateNutrition('riaan', 'long_run', period.longKm || 14);
+                const lLong = calculateNutrition('leoni', 'long_run', period.longKm || 14);
+
+                container.innerHTML = `
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Strength Machines & Reformer Pilates -->
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-base font-extrabold text-slate-900">Mon–Wed Gym Machines & Reformer Pilates</h3>
+                                <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">1.95 g/kg Protein</span>
+                            </div>
+                            <div class="space-y-2.5 text-xs text-slate-700">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                    <strong class="text-indigo-700">Monday — Leg Machines + Reformer Pilates Align:</strong>
+                                    Leg Extension, Leg Curl, Overhang Leg Press, Hip Adductor & Abductor, followed by Reformer Align.
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                    <strong class="text-rose-700">Tuesday — Upper Body Machines + Sprints:</strong>
+                                    Chest Press, Lat Pulldown, Pectoral Fly, Shoulder Press, Bicep Curls + Treadmill/Track/Hill Sprints.
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                    <strong class="text-purple-700">Wednesday — Reformer Pilates Athletic (Only):</strong>
+                                    Dynamic core, single-leg footwork & running economy.
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3 pt-1">
+                                <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200">
+                                    <div class="text-xs font-extrabold text-indigo-900">Riaan (${state.profiles.riaan.weight} kg)</div>
+                                    <div class="text-lg font-extrabold text-slate-900">${rStr.protein}g Protein</div>
+                                    <div class="text-[11px] text-slate-600">${rStr.calories} kcal • ${rStr.carbs}g Carbs</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200">
+                                    <div class="text-xs font-extrabold text-rose-900">Leoni (${state.profiles.leoni.weight} kg)</div>
+                                    <div class="text-lg font-extrabold text-slate-900">${lStr.protein}g Protein</div>
+                                    <div class="text-[11px] text-slate-600">${lStr.calories} kcal • ${lStr.carbs}g Carbs</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sports Dietician Long Run Fueling -->
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-base font-extrabold text-slate-900">Long Run Fueling & Gel Calculator</h3>
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">6.0 g/kg Carbs</span>
+                            </div>
+                            <div class="space-y-2.5 text-xs text-slate-700">
+                                <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                                    <strong class="text-emerald-900">Pre-Run (90–120 min before):</strong> Oats with banana & honey + 500ml water/electrolytes.
+                                </div>
+                                <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
+                                    <strong class="text-amber-900">Intra-Run Gels (> 60 min):</strong> 1 energy gel (22–25g carbs) at <strong>45 min</strong> & <strong>90 min</strong> with 150ml water.
+                                </div>
+                                <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200">
+                                    <strong class="text-indigo-900">Post-Run (within 30 min):</strong> 3:1 carb-to-protein recovery shake + hearty protein & carb meal.
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3 pt-1">
+                                <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200">
+                                    <div class="text-xs font-extrabold text-indigo-900">Riaan Long Run</div>
+                                    <div class="text-lg font-extrabold text-slate-900">${rLong.carbs}g Carbs</div>
+                                    <div class="text-[11px] text-slate-600">${rLong.calories} kcal • ${rLong.gelsNeeded} Gel(s)</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200">
+                                    <div class="text-xs font-extrabold text-rose-900">Leoni Long Run</div>
+                                    <div class="text-lg font-extrabold text-slate-900">${lLong.carbs}g Carbs</div>
+                                    <div class="text-[11px] text-slate-600">${lLong.calories} kcal • ${lLong.gelsNeeded} Gel(s)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderCheckinView() {
+                const setVal = (id, val) => {
+                    const el = document.getElementById(id);
+                    if (el && document.activeElement !== el) el.value = val;
+                };
+                setVal('checkin-riaan-weight', state.profiles.riaan.weight);
+                setVal('checkin-riaan-height', state.profiles.riaan.height);
+                setVal('checkin-riaan-waist', state.profiles.riaan.waist);
+                setVal('checkin-leoni-weight', state.profiles.leoni.weight);
+                setVal('checkin-leoni-height', state.profiles.leoni.height);
+                setVal('checkin-leoni-waist', state.profiles.leoni.waist);
+
+                document.getElementById('biometrics-history-panel').innerHTML = ['riaan', 'leoni'].map(key => {
+                    const p = state.profiles[key];
+                    const first = p.history[0] || { weight: p.weight, waist: p.waist };
+                    const wDelta = +(p.weight - first.weight).toFixed(1);
+                    const bmi = (p.weight / ((p.height / 100) ** 2)).toFixed(1);
+                    const whtr = (p.waist / p.height).toFixed(2);
+                    const accent = key === 'riaan' ? 'indigo' : 'rose';
+
+                    return `
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full bg-${accent}-500"></span>
+                                    <h4 class="font-extrabold text-base text-slate-900">${p.name}'s Biometric History</h4>
+                                </div>
+                                <span class="text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">BMI: ${bmi} • WHtR: ${whtr}</span>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-3 text-center">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                                    <div class="text-[11px] text-slate-500">Current Weight</div>
+                                    <div class="text-lg font-extrabold text-slate-900">${p.weight} kg</div>
+                                    <div class="text-[10px] font-bold text-emerald-600">${wDelta > 0 ? '+' + wDelta : wDelta} kg delta</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                                    <div class="text-[11px] text-slate-500">Waist / Middle</div>
+                                    <div class="text-lg font-extrabold text-slate-900">${p.waist} cm</div>
+                                    <div class="text-[10px] text-slate-500">Height: ${p.height} cm</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-${accent}-50 border border-${accent}-100">
+                                    <div class="text-[11px] text-${accent}-700 font-semibold">Strength Protein</div>
+                                    <div class="text-lg font-extrabold text-${accent}-900">${Math.round(p.weight * 1.95)}g</div>
+                                    <div class="text-[10px] text-${accent}-600">Rest: ${Math.round(p.weight * 1.6)}g</div>
+                                </div>
+                            </div>
+
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-xs text-left border-t border-slate-100 mt-1">
+                                    <thead>
+                                        <tr class="text-slate-400">
+                                            <th class="py-1.5 font-semibold">Date</th>
+                                            <th class="py-1.5 font-semibold">Weight</th>
+                                            <th class="py-1.5 font-semibold">Waist</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100 text-slate-700">
+                                        ${p.history.slice(-4).reverse().map(h => `
+                                            <tr>
+                                                <td class="py-1.5">${h.date}</td>
+                                                <td class="py-1.5 font-bold">${h.weight} kg</td>
+                                                <td class="py-1.5">${h.waist} cm</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function renderCheatView() {
+                const nameEl = document.getElementById('input-cheat-name');
+                const kcalEl = document.getElementById('input-cheat-kcal');
+                const sugarEl = document.getElementById('input-cheat-sugar');
+                if (nameEl && document.activeElement !== nameEl) nameEl.value = state.cheat.name;
+                if (kcalEl && document.activeElement !== kcalEl) kcalEl.value = state.cheat.kcal;
+                if (sugarEl && document.activeElement !== sugarEl) sugarEl.value = state.cheat.sugar;
+
+                const kcal = Math.max(0, Number(state.cheat.kcal) || 0);
+                const sugar = Math.max(0, Number(state.cheat.sugar) || 0);
+
+                const rKm = (kcal / state.profiles.riaan.weight).toFixed(1);
+                const lKm = (kcal / state.profiles.leoni.weight).toFixed(1);
+                const rMin = Math.round(rKm * 7.2);
+                const lMin = Math.round(lKm * 7.2);
+
+                document.getElementById('cheat-impact-output').innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="p-3.5 rounded-xl bg-white border border-indigo-200">
+                            <div class="text-xs font-extrabold text-indigo-800">Riaan (${state.profiles.riaan.weight} kg)</div>
+                            <div class="text-lg font-extrabold text-slate-900 mt-0.5">= ${rKm} km easy run (~${rMin} min)</div>
+                            <div class="text-[11px] text-slate-500">Sugar: ${sugar}g</div>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-white border border-rose-200">
+                            <div class="text-xs font-extrabold text-rose-800">Leoni (${state.profiles.leoni.weight} kg)</div>
+                            <div class="text-lg font-extrabold text-slate-900 mt-0.5">= ${lKm} km easy run (~${lMin} min)</div>
+                            <div class="text-[11px] text-slate-500">Sugar: ${sugar}g</div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-700 leading-relaxed">
+                        <strong>Coach Tip:</strong> Enjoying <strong>${state.cheat.name}</strong> right after Friday's Long Run or Tuesday's Sprints helps refill muscle glycogen with minimal fat storage.
+                    </p>
+                `;
+
+                const tip = SOS_TIPS[state.activeSosMode] || SOS_TIPS.mood;
+                document.getElementById('inline-sos-card').innerHTML = `
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">${tip.tag}</span>
+                    <h4 class="font-extrabold text-base text-slate-900">${tip.title}</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">${tip.body}</p>
+                `;
+            }
+
+            // -----------------------------------------------------------------
+            // 6. EVENT DELEGATION & INTERACTIONS
+            // -----------------------------------------------------------------
+            function showToast(msg) {
+                const area = document.getElementById('toast-area');
+                if (!area) return;
+                const el = document.createElement('div');
+                el.className = 'bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2 transition-opacity duration-300';
+                el.innerHTML = `<span class="text-emerald-400">✓</span> <span>${msg}</span>`;
+                area.appendChild(el);
+                setTimeout(() => {
+                    el.style.opacity = '0';
+                    setTimeout(() => el.remove(), 300);
+                }, 3000);
+            }
+
+            function moveScheduleDay(fromIdx, toIdx) {
+                if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx > 6 || toIdx > 6) return;
+                const temp = state.schedule[fromIdx];
+                state.schedule[fromIdx] = state.schedule[toIdx];
+                state.schedule[toIdx] = temp;
+
+                // Keep manual rest overrides aligned when swapping days
+                const fromKey = `${state.weekOffset}_${fromIdx}`;
+                const toKey = `${state.weekOffset}_${toIdx}`;
+                const tempOv = state.restOverrides[fromKey];
+                if (state.restOverrides[toKey]) state.restOverrides[fromKey] = state.restOverrides[toKey];
+                else delete state.restOverrides[fromKey];
+                if (tempOv) state.restOverrides[toKey] = tempOv;
+                else delete state.restOverrides[toKey];
+
+                state.selectedDayIndex = toIdx;
+                saveState();
+                renderAll();
+                showToast(`Swapped ${DAYS[fromIdx]} and ${DAYS[toIdx]} — fueling updated!`);
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                renderAll();
+                initCloudSync();
+
+                // Cloud Config Modal Form
+                const cloudForm = document.getElementById('cloud-config-form');
+                if (cloudForm) {
+                    cloudForm.addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        const roomCode = (document.getElementById('cloud-room-code').value || 'vdb-stridesync').trim();
+                        const firebaseJson = (document.getElementById('cloud-firebase-json').value || '').trim();
+                        saveCloudConfig({ roomCode, firebaseJson });
+                        document.getElementById('cloud-config-modal').classList.add('hidden');
+                        await initCloudSync();
+                        await pushStateToCloud(true);
+                        showToast('Connected to Firebase Live Cloud Sync!');
+                    });
+                }
+
+                // Top-level delegated click handler
+                document.body.addEventListener('click', (e) => {
+                    const actionEl = e.target.closest('[data-action]');
+                    if (actionEl) {
+                        const action = actionEl.getAttribute('data-action');
+
+                        if (action === 'open-cloud-modal') {
+                            const cfg = loadCloudConfig();
+                            document.getElementById('cloud-room-code').value = cfg.roomCode || 'vdb-stridesync';
+                            document.getElementById('cloud-firebase-json').value = cfg.firebaseJson || '';
+                            document.getElementById('cloud-config-modal').classList.remove('hidden');
+                            return;
+                        }
+                        if (action === 'close-cloud-modal') {
+                            document.getElementById('cloud-config-modal').classList.add('hidden');
+                            return;
+                        }
+                        if (action === 'disconnect-cloud') {
+                            saveCloudConfig({ roomCode: 'vdb-stridesync', firebaseJson: '' });
+                            if (cloudUnsubscribe) {
+                                try { cloudUnsubscribe(); } catch (err) {}
+                                cloudUnsubscribe = null;
+                            }
+                            cloudDb = null;
+                            setCloudStatus('local', 'Local Only');
+                            document.getElementById('cloud-config-modal').classList.add('hidden');
+                            showToast('Switched to Local Only mode (saved on this device).');
+                            return;
+                        }
+                        if (action === 'force-cloud-push') {
+                            pushStateToCloud(true).then(() => showToast('Pushed latest state to cloud.'));
+                            return;
+                        }
+                        if (action === 'set-tab') {
+                            state.activeTab = actionEl.getAttribute('data-tab');
+                            saveState();
+                            renderAll();
+                            return;
+                        }
+                        if (action === 'shift-week') {
+                            state.weekOffset += Number(actionEl.getAttribute('data-delta')) || 0;
+                            saveState();
+                            renderAll();
+                            return;
+                        }
+                        if (action === 'reset-week-offset') {
+                            state.weekOffset = 0;
+                            saveState();
+                            renderAll();
+                            return;
+                        }
+                        if (action === 'set-rest-day') {
+                            e.stopPropagation();
+                            const dayIdx = Number(actionEl.getAttribute('data-day'));
+                            const period = getPeriodization(state.weekOffset);
+                            const key = `${state.weekOffset}_${dayIdx}`;
+                            state.restOverrides[key] = period.plannedSchedule[dayIdx];
+                            state.selectedDayIndex = dayIdx;
+                            saveState();
+                            renderAll();
+                            showToast(`${DAYS[dayIdx]} set to Rest Day — macros & km adjusted!`);
+                            return;
+                        }
+                        if (action === 'restore-day') {
+                            e.stopPropagation();
+                            const dayIdx = Number(actionEl.getAttribute('data-day'));
+                            const key = `${state.weekOffset}_${dayIdx}`;
+                            delete state.restOverrides[key];
+                            state.selectedDayIndex = dayIdx;
+                            saveState();
+                            renderAll();
+                            showToast(`${DAYS[dayIdx]} original workout restored!`);
+                            return;
+                        }
+                        if (action === 'clear-week-rests') {
+                            Object.keys(state.restOverrides).forEach(k => {
+                                if (k.startsWith(`${state.weekOffset}_`)) delete state.restOverrides[k];
+                            });
+                            saveState();
+                            renderAll();
+                            showToast('All rest overrides restored for this week.');
+                            return;
+                        }
+                        if (action === 'reset-schedule-template') {
+                            state.schedule = ['legs_pilates', 'arms_sprints', 'reformer_athletic', 'rest', 'long_run', 'easy_run', 'rest'];
+                            Object.keys(state.restOverrides).forEach(k => {
+                                if (k.startsWith(`${state.weekOffset}_`)) delete state.restOverrides[k];
+                            });
+                            saveState();
+                            renderAll();
+                            showToast('Restored default gym & running week layout.');
+                            return;
+                        }
+                        if (action === 'move-day') {
+                            e.stopPropagation();
+                            moveScheduleDay(Number(actionEl.getAttribute('data-from')), Number(actionEl.getAttribute('data-to')));
+                            return;
+                        }
+                        if (action === 'restore-cape-town-defaults') {
+                            state.race1 = { ...DEFAULT_STATE.race1 };
+                            state.race2 = { ...DEFAULT_STATE.race2 };
+                            state.baseEasyKm = 5.0;
+                            state.baseLongKm = 10.0;
+                            saveState();
+                            renderAll();
+                            showToast('Restored Peninsula & Two Oceans 2027 defaults.');
+                            return;
+                        }
+                        if (action === 'set-cheat-preset') {
+                            state.cheat = {
+                                name: actionEl.getAttribute('data-name'),
+                                kcal: Number(actionEl.getAttribute('data-kcal')),
+                                sugar: Number(actionEl.getAttribute('data-sugar'))
+                            };
+                            saveState();
+                            renderCheatView();
+                            return;
+                        }
+                        if (action === 'open-sos') {
+                            state.activeSosMode = actionEl.getAttribute('data-sos-mode') || 'mood';
+                            state.activeTab = 'cheat';
+                            saveState();
+                            renderAll();
+                            return;
+                        }
+                        if (action === 'enable-notifications') {
+                            if (!('Notification' in window)) {
+                                showToast('Browser notifications are not supported here.');
+                                return;
+                            }
+                            Notification.requestPermission().then(perm => {
+                                if (perm === 'granted') {
+                                    document.getElementById('notif-active-dot').classList.remove('hidden');
+                                    new Notification('StrideSync Coach Active!', {
+                                        body: 'Accountability reminders enabled for Riaan & Leoni.'
+                                    });
+                                    showToast('Accountability reminders enabled!');
+                                } else {
+                                    showToast('Notifications blocked. Please enable in browser settings.');
+                                }
+                            });
+                            return;
+                        }
+                    }
+
+                    // Select day card
+                    const card = e.target.closest('.day-card');
+                    if (card) {
+                        state.selectedDayIndex = Number(card.getAttribute('data-day-index'));
+                        saveState();
+                        renderProfileStrip();
+                        renderCalendarGrid();
+                        renderSelectedDayInspector();
+                    }
+                });
+
+                // Live Cheat Calculator inputs
+                document.body.addEventListener('input', (e) => {
+                    if (!e.target) return;
+                    if (e.target.id === 'input-cheat-name' || e.target.id === 'input-cheat-kcal' || e.target.id === 'input-cheat-sugar') {
+                        state.cheat.name = document.getElementById('input-cheat-name').value;
+                        state.cheat.kcal = Number(document.getElementById('input-cheat-kcal').value) || 0;
+                        state.cheat.sugar = Number(document.getElementById('input-cheat-sugar').value) || 0;
+                        saveState();
+                        renderCheatView();
+                    }
+                });
+
+                // Race Settings Form
+                const raceForm = document.getElementById('race-settings-form');
+                if (raceForm) {
+                    raceForm.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        state.race1.name = document.getElementById('input-race1-name').value || state.race1.name;
+                        state.race1.date = document.getElementById('input-race1-date').value || state.race1.date;
+                        state.race1.goalTime = document.getElementById('input-race1-time').value || state.race1.goalTime;
+                        state.race2.name = document.getElementById('input-race2-name').value || state.race2.name;
+                        state.race2.date = document.getElementById('input-race2-date').value || state.race2.date;
+                        state.race2.goalTime = document.getElementById('input-race2-time').value || state.race2.goalTime;
+                        state.baseEasyKm = parseFloat(document.getElementById('input-base-easy').value) || 5.0;
+                        state.baseLongKm = parseFloat(document.getElementById('input-base-long').value) || 10.0;
+                        saveState();
+                        renderAll();
+                        showToast('2027 Cape Town Half Marathon roadmap saved!');
+                    });
+                }
+
+                // Biometrics Check-in Form
+                const checkinForm = document.getElementById('biometrics-checkin-form');
+                if (checkinForm) {
+                    checkinForm.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        const todayStr = toISODate(new Date());
+                        const rw = parseFloat(document.getElementById('checkin-riaan-weight').value);
+                        const rh = parseFloat(document.getElementById('checkin-riaan-height').value);
+                        const rwa = parseFloat(document.getElementById('checkin-riaan-waist').value);
+                        const lw = parseFloat(document.getElementById('checkin-leoni-weight').value);
+                        const lh = parseFloat(document.getElementById('checkin-leoni-height').value);
+                        const lwa = parseFloat(document.getElementById('checkin-leoni-waist').value);
+
+                        state.profiles.riaan.weight = rw;
+                        state.profiles.riaan.height = rh;
+                        state.profiles.riaan.waist = rwa;
+                        state.profiles.riaan.history.push({ date: todayStr, weight: rw, waist: rwa });
+
+                        state.profiles.leoni.weight = lw;
+                        state.profiles.leoni.height = lh;
+                        state.profiles.leoni.waist = lwa;
+                        state.profiles.leoni.history.push({ date: todayStr, weight: lw, waist: lwa });
+
+                        saveState();
+                        renderAll();
+                        showToast('Biometrics saved! All macros & cheat burn numbers updated.');
+                    });
+                }
+
+                // Drag & Drop Listeners on Calendar Grid
+                const calGrid = document.getElementById('calendar-grid-container');
+                if (calGrid) {
+                    calGrid.addEventListener('dragstart', (e) => {
+                        const card = e.target.closest('.day-card');
+                        if (!card) return;
+                        draggedIndex = Number(card.getAttribute('data-day-index'));
+                        card.classList.add('card-dragging');
+                        if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+                    });
+                    calGrid.addEventListener('dragend', (e) => {
+                        const card = e.target.closest('.day-card');
+                        if (card) card.classList.remove('card-dragging');
+                        calGrid.querySelectorAll('.day-card').forEach(c => c.classList.remove('drag-target-active'));
+                    });
+                    calGrid.addEventListener('dragover', (e) => {
+                        e.preventDefault();
+                        const card = e.target.closest('.day-card');
+                        if (card) card.classList.add('drag-target-active');
+                    });
+                    calGrid.addEventListener('dragleave', (e) => {
+                        const card = e.target.closest('.day-card');
+                        if (card) card.classList.remove('drag-target-active');
+                    });
+                    calGrid.addEventListener('drop', (e) => {
+                        e.preventDefault();
+                        const card = e.target.closest('.day-card');
+                        if (!card || draggedIndex === null) return;
+                        card.classList.remove('drag-target-active');
+                        moveScheduleDay(draggedIndex, Number(card.getAttribute('data-day-index')));
+                        draggedIndex = null;
+                    });
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
